@@ -1,0 +1,73 @@
+# Configuration for CPU-only tabular rigor controls and official unsupervised MVTec AD reference.
+# Inherits dataset paths and classical hyperparameters from existing classification/CNN TOMLs
+# so no hyperparameter or path is duplicated or hardcoded in source code.
+
+[rigor_tabular]
+base_config = "configs/base.toml"
+existing_classification_results_dir = "results/classification"
+existing_cnn_results_dir = "results/cnn"
+output_dir = "results/rigor/tabular"
+overwrite = true
+
+[rigor_tabular.classification_configs]
+kolektorsdd2 = "configs/classification/kolektorsdd2.toml"
+mvtecad = "configs/classification/mvtec_ad.toml"
+
+[rigor_tabular.cnn_configs]
+kolektorsdd2 = "configs/cnn/kolektorsdd2.toml"
+mvtecad = "configs/cnn/mvtec_ad.toml"
+
+[rigor_tabular.matched_split]
+datasets = ["kolektorsdd2", "mvtecad"]
+variants = ["standard", "inverted"]
+classifiers = ["lr_dot", "mlp_16_dot", "rf", "dt"]
+seeds = [42, 43, 44]
+val_size = 0.15
+subset = "x94_full"
+split_regimes = ["ml_100", "ml_85"]
+dt_pass_seed = true
+verify_cnn_row_parity = true
+cnn_parity_reference_model = "ds_cnn"
+cnn_parity_seed = 42
+
+[rigor_tabular.thresholds]
+fixed_threshold = 0.50
+grid_min = 0.05
+grid_max = 0.95
+grid_steps = 91
+min_unique_val_preds = 2
+fallback_threshold = 0.50
+ml_100_policies = ["fixed_05"]
+ml_85_policies = ["fixed_05", "val_f1_unguarded", "val_f1_guarded"]
+
+[rigor_tabular.unsupervised]
+dataset_key = "mvtecad"
+variants = ["standard", "inverted"]
+subsets = ["x85_only", "x94_full"]
+train_split_name = "train"
+test_split_name = "test"
+expected_train_label = "good"
+positive_label = "defect"
+negative_label = "good"
+knn_n_neighbors = 5
+knn_metric = "euclidean"
+ledoit_wolf_assume_centered = false
+scale_features = true
+scorers = ["mahalanobis_ledoit_wolf", "knn_5_euclidean"]
+
+[rigor_tabular.importance_verification]
+datasets = ["kolektorsdd2", "mvtecad"]
+variants = ["standard", "inverted"]
+classifiers = ["dt", "knn", "lr", "lr_dot", "mlp_16_dot", "rf"]
+report_classifiers = ["lr_dot", "mlp_16_dot", "rf", "dt"]
+n_x85 = 85
+n_x9 = 9
+share_sum_tolerance_pct = 0.05
+mean_per_feature_tolerance_pct = 0.0002
+
+[rigor_tabular.output]
+float_precision = 6
+matched_split_summary_csv = "matched_split_summary.csv"
+matched_split_per_category_csv = "matched_split_per_category.csv"
+unsupervised_mvtec_official_csv = "unsupervised_mvtec_official.csv"
+summary_json = "tabular_rigor_summary.json"

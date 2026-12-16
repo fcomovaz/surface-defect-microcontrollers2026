@@ -1,0 +1,50 @@
+# Supplemental Q1 rigor verifications:
+# 1. Empirical Proposition 1 (D2 x Z2 & C4) symmetry/equivariance verification on real MVTec AD images.
+# 2. Finer-grid resolution boundary ablation ([1,2,4,8] x94 vs [1,2,4,8,16] x353) on KolektorSDD2.
+
+[supplements]
+base_config = "configs/base.toml"
+results_dir = "results/rigor/supplements"
+bins = 16
+image_size = 128
+seeds = [42, 43, 44]
+val_ratio = 0.15
+float_precision = 6
+
+[supplements.symmetry_check]
+mvtec_categories = [
+    "bottle",
+    "cable",
+    "capsule",
+    "carpet",
+    "grid",
+    "hazelnut",
+    "leather",
+    "metal_nut",
+    "pill",
+    "screw",
+    "tile",
+    "toothbrush",
+    "transistor",
+    "wood",
+    "zipper",
+]
+samples_per_category = 10
+grid_levels = [1, 2, 4, 8]
+asymmetry_scales = [2, 4, 8]
+tolerance = 1e-12
+
+[supplements.finer_grid]
+base_grid_levels = [1, 2, 4, 8]
+base_asymmetry_scales = [2, 4, 8]
+fine_grid_levels = [1, 2, 4, 8, 16]
+fine_asymmetry_scales = [2, 4, 8, 16]
+lr_C = 1.0
+lr_solver = "liblinear"
+lr_max_iter = 10000
+mlp_hidden_dim = 16
+mlp_epochs = 200
+mlp_learning_rate = 0.002
+mlp_weight_decay = 0.05
+mlp_dropout = 0.1
+mlp_train_threads = 1

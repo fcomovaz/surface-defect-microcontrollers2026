@@ -1,0 +1,44 @@
+[configs]
+path = "configs/base.toml"
+
+[datasets.mvtecad]
+name = "mvtec-ad"
+input_path = "data/raw/mvtec-ad"
+csv_path = "data/csv/mvtec-ad.csv"
+csv_path_inverted = "data/csv/mvtec-ad-inverted.csv"
+entropy_csv_path = "data/csv/mvtec-ad-entropy.csv"
+entropy_csv_path_inverted = "data/csv/mvtec-ad-inverted-entropy.csv"
+full_csv_path = "data/csv/mvtec-ad-entropy-full.csv"
+full_csv_path_inverted = "data/csv/mvtec-ad-inverted-entropy-full.csv"
+output_path = "data/preprocessed/mvtec-ad"
+output_path_inverted = "data/preprocessed/mvtec-ad-inverted"
+subdatasets = [
+    "bottle",
+    "cable",
+    "capsule",
+    "carpet",
+    "grid",
+    "hazelnut",
+    "leather",
+    "metal_nut",
+    "pill",
+    "screw",
+    "tile",
+    "toothbrush",
+    "transistor",
+    "wood",
+    "zipper",
+]
+
+[datasets.kolektorsdd2]
+name = "KolektorSDD2"
+input_path = "data/raw/KolektorSDD2"
+csv_path = "data/csv/kolektorsdd2.csv"
+csv_path_inverted = "data/csv/kolektorsdd2-inverted.csv"
+entropy_csv_path = "data/csv/kolektorsdd2-entropy.csv"
+entropy_csv_path_inverted = "data/csv/kolektorsdd2-inverted-entropy.csv"
+full_csv_path = "data/csv/kolektorsdd2-entropy-full.csv"
+full_csv_path_inverted = "data/csv/kolektorsdd2-inverted-entropy-full.csv"
+output_path = "data/preprocessed/KolektorSDD2"
+output_path_inverted = "data/preprocessed/KolektorSDD2-inverted"
+splits = ["train", "test"]

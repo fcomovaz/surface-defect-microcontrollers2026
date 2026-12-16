@@ -1,0 +1,95 @@
+# Rigor control experiments for lightweight CNNs (GTX 1050 CUDA, sequential execution).
+# All paths are resolved dynamically relative to the repository root (`code/`).
+
+[rigor_cnn]
+base_config = "configs/base.toml"
+kolektor_cnn_config = "configs/cnn/kolektorsdd2.toml"
+mvtec_cnn_config = "configs/cnn/mvtec_ad.toml"
+existing_cnn_results_dir = "results/cnn"
+results_dir = "results/rigor/cnn"
+scratch_models = [
+    "ultra_tiny",
+    "ds_cnn",
+    "tiny_cnn",
+    "mobilenet_like",
+    "tiny_resnet",
+    "small_cnn",
+    "torchvision_mobilenet",
+]
+multiseed_seeds = [42, 43, 44]
+device = "auto"
+float_precision = 6
+skip_per_run_benchmark = true
+save_checkpoints = false
+
+[rigor_cnn.categories]
+object_categories = [
+    "bottle",
+    "cable",
+    "capsule",
+    "hazelnut",
+    "metal_nut",
+    "pill",
+    "screw",
+    "toothbrush",
+    "transistor",
+    "zipper",
+]
+texture_categories = [
+    "carpet",
+    "grid",
+    "leather",
+    "tile",
+    "wood",
+]
+
+[rigor_cnn.thresholds]
+# Matches find_optimal_threshold grid in src/models/cnn/evaluate.py: np.linspace(0.05, 0.95, 91).
+# val_f1_guarded rejects any candidate where validation predictions have < 2 unique classes
+# and falls back to 0.50 if all candidates collapse on validation.
+min_threshold = 0.05
+max_threshold = 0.95
+num_thresholds = 91
+fallback_threshold = 0.50
+tie_reference = 0.50
+min_unique_predicted_classes = 2
+
+[rigor_cnn.pretrained]
+# ImageNet-pretrained MobileNetV3-Small fine-tuning control.
+# Pilot stability check on GTX 1050 (seed=42, deterministic init before model creation):
+#   - lr=1e-3 outperformed lr=3e-4 on KolektorSDD2 (ROC 0.8983 vs 0.7197, PR 0.7952 vs 0.5494, F1_val 0.7624 vs 0.5190),
+#     MVTec bottle (ROC 1.0000 vs 0.9950, F1_grd 1.0000 vs 0.9167), screw (PR 0.6599 vs 0.4682),
+#     and toothbrush (PR 0.5989 vs 0.3910), while matching the 1e-3 AdamW protocol of scratch CNNs.
+model_name = "mobilenetv3_pretrained"
+imagenet_mean = [0.485, 0.456, 0.406]
+imagenet_std = [0.229, 0.224, 0.225]
+epochs = 40
+batch_size = 64
+learning_rate = 1e-3
+weight_decay = 1e-4
+optimizer = "adamw"
+scheduler = "cosine"
+early_stopping_patience = 8
+class_weighting = "balanced"
+hflip = true
+vflip = false
+kolektor_seeds = [42, 43, 44]
+kolektor_polarities = ["standard", "inverted"]
+mvtec_standard_seeds = [42, 43, 44]
+mvtec_inverted_seeds = [42, 43, 44]
+
+[rigor_cnn.multiseed]
+# Seed 42 is audited read-only from results/cnn/; seeds 43 and 44 are trained here and merged.
+kolektor_standard_seeds = [43, 44]
+kolektor_inverted_seeds = [43, 44]
+mvtec_standard_seeds = [43, 44]
+mvtec_inverted_seeds = []
+
+[rigor_cnn.pol_aug]
+# Polarity-inversion augmentation control (hflip=true + 50% random I -> -I in [-1, 1]).
+models = ["small_cnn", "tiny_resnet"]
+seeds = [42]
+hflip = true
+vflip = false
+polarity_flip_prob = 0.5
+eval_polarities = ["standard", "inverted"]

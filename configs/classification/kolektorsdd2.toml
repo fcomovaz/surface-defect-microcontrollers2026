@@ -1,0 +1,83 @@
+# Baseline supervised classification & explainability configuration for KolektorSDD2 (x94-v1).
+# Dataset paths are resolved via configs/base.toml [datasets.kolektorsdd2];
+# feature naming templates are inherited from configs/asymmetry/kolektorsdd2.toml.
+
+[classification]
+base_config = "configs/base.toml"
+asymmetry_config = "configs/asymmetry/kolektorsdd2.toml"
+dataset_key = "kolektorsdd2"
+inverted = false
+overwrite = true
+seed = 42
+default_classifier = "rf"
+
+[classification.data]
+split_column = "split"
+label_column = "type"
+object_column = ""
+positive_label = "defect"
+negative_label = "good"
+allowed_splits = ["train", "test"]
+split_mode = "presplit"
+train_split_name = "train"
+test_split_name = "test"
+test_size = 0.20
+
+[classification.subsets]
+active = "x94_full"
+compare_subsets = [
+    "x85_only",
+    "x9_only",
+    "x94_full",
+    "E_1x1",
+    "E_2x2",
+    "E_4x4",
+    "E_8x8",
+]
+
+[classification.models.rf]
+n_estimators = 200
+max_depth = 6
+min_samples_leaf = 2
+class_weight = "balanced"
+n_jobs = -1
+
+[classification.models.knn]
+n_neighbors = 5
+weights = "distance"
+metric = "minkowski"
+p = 2
+scale_features = true
+
+[classification.models.dt]
+max_depth = 16
+min_samples_leaf = 2
+class_weight = "balanced"
+
+[classification.models.lr]
+C = 1.0
+penalty = "l2"
+solver = "liblinear"
+class_weight = "balanced"
+max_iter = 10000
+scale_features = true
+linear_mode = "sklearn"
+
+[classification.models.mlp_16_dot]
+hidden_dims = [16]
+epochs = 200
+learning_rate = 0.002
+weight_decay = 0.05
+dropout = 0.1
+positive_weight_mode = "balanced"
+train_threads = 1
+
+[classification.explainability]
+enabled = true
+permutation_repeats = 10
+top_k_features = 15
+
+[classification.output]
+results_dir = "results/classification"
+dpi = 300
+float_precision = 6

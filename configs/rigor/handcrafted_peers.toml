@@ -1,0 +1,116 @@
+# Configuration for handcrafted matched-grid peer baselines (Var94, Std94, Sobel94, SobelL2_94)
+# and isolated C99/MCU verification (Block 1 of post-review rigor reinforcement).
+# Inherits dataset paths and classical hyperparameters from existing classification/CNN TOMLs.
+
+[handcrafted_peers]
+base_config = "configs/base.toml"
+supplements_config = "configs/rigor/supplements.toml"
+existing_tabular_rigor_dir = "results/rigor/tabular"
+existing_cnn_results_dir = "results/cnn"
+c_imp_kolektor_config = "configs/c_imp/kolektorsdd2.toml"
+hw_boards_config = "configs/hw_test/boards.toml"
+output_dir = "results/rigor/peers"
+overwrite = true
+peers = ["var94", "std94", "sobel94", "sobel_l2_94"]
+c99_peers = ["var94", "std94", "sobel94"]
+
+[handcrafted_peers.descriptor]
+image_size = 128
+grid_levels = [1, 2, 4, 8]
+asymmetry_scales = [2, 4, 8]
+asymmetry_kinds = ["lr", "tb", "rot180"]
+max_intensity = 255
+feature_frac_bits = 15
+
+[handcrafted_peers.classification_configs]
+kolektorsdd2 = "configs/classification/kolektorsdd2.toml"
+mvtecad = "configs/classification/mvtec_ad.toml"
+
+[handcrafted_peers.cnn_configs]
+kolektorsdd2 = "configs/cnn/kolektorsdd2.toml"
+mvtecad = "configs/cnn/mvtec_ad.toml"
+
+[handcrafted_peers.matched_split]
+datasets = ["kolektorsdd2", "mvtecad"]
+variants = ["standard", "inverted"]
+classifiers = ["lr_dot", "mlp_16_dot"]
+seeds = [42, 43, 44]
+val_size = 0.15
+split_regimes = ["ml_100", "ml_85"]
+dt_pass_seed = true
+verify_cnn_row_parity = true
+cnn_parity_reference_model = "ds_cnn"
+cnn_parity_seed = 42
+zeroshot_seed = 42
+include_x85_ablation_on_ksdd2 = true
+
+[handcrafted_peers.thresholds]
+fixed_threshold = 0.50
+grid_min = 0.05
+grid_max = 0.95
+grid_steps = 91
+min_unique_val_preds = 2
+fallback_threshold = 0.50
+ml_100_policies = ["fixed_05"]
+ml_85_policies = ["fixed_05", "val_f1_unguarded", "val_f1_guarded"]
+
+[handcrafted_peers.unsupervised]
+dataset_key = "mvtecad"
+variants = ["standard", "inverted"]
+subsets = ["x85_only", "x94_full"]
+train_split_name = "train"
+test_split_name = "test"
+expected_train_label = "good"
+positive_label = "defect"
+negative_label = "good"
+knn_n_neighbors = 5
+knn_metric = "euclidean"
+ledoit_wolf_assume_centered = false
+scale_features = true
+scorers = ["mahalanobis_ledoit_wolf"]
+
+[handcrafted_peers.symmetry_check]
+mvtec_categories = [
+    "bottle",
+    "cable",
+    "capsule",
+    "carpet",
+    "grid",
+    "hazelnut",
+    "leather",
+    "metal_nut",
+    "pill",
+    "screw",
+    "tile",
+    "toothbrush",
+    "transistor",
+    "wood",
+    "zipper",
+]
+samples_per_category = 10
+tolerance = 1e-12
+
+[handcrafted_peers.c99_verification]
+c_peers_dir = "c_imp/peers"
+build_dir = "c_imp/build/_peers"
+runtime_dir = "c_imp/runtime"
+vectors_dir = "results/c_imp/kolektorsdd2/vectors"
+c_standard_flag = "/std:c11"
+compiler_flags = ["/O2", "/W4", "/D_CRT_SECURE_NO_WARNINGS", "/DCIMP_ENABLE_F32=0"]
+vswhere_hint = ""
+bench_warmup = 200
+bench_reps = 2000
+compile_boards = ["nano", "esp32cam"]
+mcu_staging_dir = "hw_test/build/_peers"
+arduino_cli_executable = "arduino-cli"
+
+[handcrafted_peers.output]
+float_precision = 6
+matched_split_summary_csv = "peers_matched_split_summary.csv"
+matched_split_per_category_csv = "peers_matched_split_per_category.csv"
+zeroshot_polarity_csv = "peers_zeroshot_polarity.csv"
+unsupervised_mvtec_csv = "peers_unsupervised_mvtec_official.csv"
+wilcoxon_vs_entropy_csv = "peers_wilcoxon_vs_entropy.csv"
+symmetry_check_json = "peers_symmetry_check.json"
+c99_verification_csv = "peers_c99_mcu_verification.csv"
+summary_json = "peers_rigor_summary.json"
